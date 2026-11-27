@@ -16,10 +16,24 @@ export function NotFoundPage() {
       <h1 id="not-found-title" aria-label="Página não encontrada">
         <span className="not-found-fuzzy" aria-hidden="true">
           {['Página não', 'encontrada'].map(line => (
-            <FuzzyText key={line} fontSize="clamp(1.6rem, 5vw, 2rem)" fontWeight={800}
-              color="#172033" baseIntensity={0.2} hoverIntensity={0.5} fuzzRange={30}
-              trigger="hover" direction="horizontal" sliceSize={1} fps={60}
-              intro introDuration={1400} enableHover colorSplit={0}>
+            <FuzzyText
+              key={line}
+              fontSize="clamp(1.6rem, 5vw, 2rem)"
+              fontWeight={800}
+              fontFamily="'Plus Jakarta Sans', 'DM Sans', sans-serif"
+              color="#172033"
+              baseIntensity={0.2}
+              hoverIntensity={0.5}
+              fuzzRange={30}
+              trigger="hover"
+              direction="horizontal"
+              sliceSize={1}
+              fps={60}
+              intro
+              introDuration={1400}
+              enableHover
+              colorSplit={0}
+            >
               {line}
             </FuzzyText>
           ))}

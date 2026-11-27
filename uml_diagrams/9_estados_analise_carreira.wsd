@@ -1,42 +1,38 @@
 @startuml
-title Pipeline de GET /carreira
+title Pipeline GET /carreira
+skinparam monochrome false
+skinparam shadowing false
+skinparam ArrowColor #333333
+skinparam state {
+  BackgroundColor #F5F7FA
+  BorderColor #333333
+  FontSize 13
+}
 
 [*] --> ValidaEntrada
-ValidaEntrada --> Erro400 : sem "cargo"
-ValidaEntrada --> Erro500 : sem OPENAI_API_KEY ou Supabase não configurado
-ValidaEntrada --> VerificaCache : ok
 
-state VerificaCache {
-  [*] --> ConsultaSupabase : force_refresh = false
-  [*] --> IgnoraCache : force_refresh = true
-  ConsultaSupabase --> CacheValido : dentro do TTL
-  ConsultaSupabase --> CacheExpiradoOuAusente
-}
+ValidaEntrada --> Erro400 : sem search_query
+ValidaEntrada --> ChecaCota : ok
 
-CacheValido --> AtualizaCursos : busca cursos (course_catalog)
-AtualizaCursos --> RetornaResultado
+ChecaCota --> Erro429 : cota esgotada
+ChecaCota --> BuscaCache : consome cota
 
-state ObtemVagas {
-  [*] --> ReusaSnapshot : cache tem vagas salvas
-  [*] --> NovoScraping : sem vagas em cache
-  ReusaSnapshot --> VagasProntas
-  NovoScraping --> VagasProntas : JobScraper.run_scrape()
-}
+BuscaCache --> Retorna : cache hit
+BuscaCache --> ColetaVagas : cache miss
 
-CacheExpiradoOuAusente --> ObtemVagas
-IgnoraCache --> ObtemVagas
+ColetaVagas --> Sanitiza : scrape / google / worky
+Sanitiza --> AnalisaIA : ai_privacy ok
+Sanitiza --> Fallback : PrivacyError
 
-VagasProntas --> ChamaOpenAI : CareerAIAnalyzer.analyze()
-ChamaOpenAI --> AnaliseOk : sucesso
-ChamaOpenAI --> AnaliseFallback : erro na IA e allow_fallback = true
-ChamaOpenAI --> Erro502 : erro na IA e allow_fallback = false
+AnalisaIA --> Persiste : sucesso
+AnalisaIA --> Fallback : erro + fallback
+AnalisaIA --> Erro502 : erro seco
 
-AnaliseOk --> PersisteResultado
-AnaliseFallback --> PersisteResultado : build_fallback_analysis()
-PersisteResultado --> RetornaResultado : CareerStore.save()
+Fallback --> Persiste
+Persiste --> Retorna
+Retorna --> [*]
 
-RetornaResultado --> [*]
 Erro400 --> [*]
-Erro500 --> [*]
+Erro429 --> [*]
 Erro502 --> [*]
 @enduml

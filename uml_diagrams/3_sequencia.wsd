@@ -1,24 +1,33 @@
 @startuml
-actor Usuário
-participant "Frontend\n(React/Vite)" as Front
-participant "Backend API\n(FastAPI)" as Back
-participant "JobScraper\n(httpx + BeautifulSoup)" as Scraper
+' Atualizado 27/11/2026 - busca/carreira com cota e fontes
+actor Candidato
+participant "Web / Android" as Front
+participant "FastAPI\n(API Manager MVP)" as Back
+participant "SearchQuota" as Quota
+participant "Scraper /\nGoogle / WorkyJobs" as Fontes
+participant "CareerAI +\nai_privacy" as AI
+participant "OpenAI" as GPT
+database "Supabase" as DB
 
-Usuário -> Front : Solicita busca de vagas (cargo, região, modelo)
-Front -> Back : GET /buscar?filtros
-Back -> Scraper : run_scrape(filtros)
+Candidato -> Front : busca cargo (livre)
+Front -> Back : GET /carreira/quota
+Back -> Quota : subject (user/IP)
+Quota --> Back : used/limit/reset
+Back --> Front : cota
 
-par Coleta em paralelo
-  Scraper -> Scraper : scrape_vagas_com_br()
-else
-  Scraper -> Scraper : scrape_linkedin()
-else
-  Scraper -> Scraper : scrape_infojobs()
-else
-  Scraper -> Scraper : scrape_remotive()
+alt cota ok
+  Front -> Back : GET /carreira?search_query=...
+  Back -> Quota : consume
+  Back -> Fontes : coletar vagas
+  Fontes --> Back : lista JSON
+  Back -> AI : sanitize + analyze
+  AI -> GPT : prompt sem PII crua
+  GPT --> AI : skills / insights
+  AI --> Back : analysis_json
+  Back -> DB : CareerStore.save (cache)
+  Back --> Front : resultado
+  Front --> Candidato : /carreira
+else cota esgotada
+  Back --> Front : 429 search_quota
 end
-
-Scraper -> Back : Lista consolidada de vagas (JSON)
-Back -> Front : Retorna vagas encontradas
-Front -> Usuário : Exibe resultados da busca
 @enduml

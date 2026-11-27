@@ -1,20 +1,36 @@
 @startuml
-[*] --> AuthPage : Usuário não logado
-AuthPage --> Dashboard : Login Sucesso ("/")
+' Atualizado 27/11/2026 - rotas reais (sem /admin)
+[*] --> AuthPage : nao logado (/auth)
+
+AuthPage --> Dashboard : login candidato ("/")
+AuthPage --> CompanyPanel : login empresa ("/empresa")
 
 state Dashboard {
-  [*] --> VisaoGeral
-  VisaoGeral --> JobSearch : Clica em "Buscar"
-  VisaoGeral --> Career : Clica em "Carreira" ("/carreira")
-  VisaoGeral --> Profile : Clica no Menu Usuário ("/perfil")
+  [*] --> HomeBusca
+  HomeBusca --> Career : resultado (/carreira)
+  HomeBusca --> Profile : /perfil
+  HomeBusca --> Plans : /planos
+  HomeBusca --> Companies : /empresas
 }
 
-JobSearch --> JobDetails : Seleciona Vaga
-JobDetails --> JobSearch : Voltar
+Career --> Dashboard : voltar
+Profile --> AuthPage : logout
 
-Profile --> AuthPage : Logout
-[*] --> About : Acessa "/sobre"
-[*] --> AdminPanel : Acessa "/admin" + login admin
+Plans --> Checkout : /checkout\n(Mercado Pago)
+Checkout --> Plans : retorno status
 
-AuthPage --> [*] : Fechar App
+Companies --> CompanyPublic : /empresas/:id
+CompanyPublic --> JobApply : /vagas/:jobId
+
+state CompanyPanel {
+  [*] --> RhHome
+  RhHome --> RhVagas : CRUD vagas
+  RhHome --> RhPlano : plano / checkout
+  RhHome --> RhCandidatos : candidatos da vaga
+}
+
+[*] --> Institutional : /institucional/*
+Institutional --> Sobre
+Institutional --> Politicas
+Institutional --> Termos
 @enduml

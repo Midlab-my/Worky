@@ -1,31 +1,38 @@
 @startuml
+' Atualizado 27/11/2026 - fluxo candidato com cota + IA no backend
 start
-:Usuário acessa o sistema;
-if (Possui conta?) then (Não)
-  :Realiza Cadastro;
+:Acessa Worky (web ou Android WebView);
+if (Possui conta?) then (Nao)
+  :Cadastro candidato ou empresa;
 else (Sim)
-  :Faz Login;
+  :Login + MFA se exigido;
 endif
-:Acessa Dashboard;
-:Preenche Filtros (Cargo, Região, Modelo);
-:Clica em Buscar;
+
+if (Tipo de conta?) then (Empresa)
+  :Painel RH (/empresa);
+  :CRUD vagas / plano / candidatos;
+  stop
+else (Candidato)
+  :Home / busca livre (search_query);
+endif
+
+:Verifica cota mensal GET /carreira/quota;
+if (Cota disponivel?) then (Nao)
+  :Gate: login / upgrade / espera reset;
+  stop
+else (Sim)
+  :GET /carreira (consome cota);
+endif
 
 fork
-  :Backend: dispara scraping em paralelo\n(Vagas.com.br, LinkedIn, InfoJobs, Remotive);
-  :Extrai dados brutos via httpx + BeautifulSoup;
+  :Backend: scraper + Google Jobs + vagas Worky;
 fork again
-  :Exibe Loading (Timeout seguro) no Front;
+  :Front: loading / cache sessionStorage;
 end fork
 
-:Backend: Aplica Filtros Estritos (região/modelo/relevância);
-if (Vaga atende aos filtros?) then (Sim)
-  :Backend: Envia descrições para a OpenAI API;
-  :IA extrai Hard/Soft Skills e insights de carreira;
-else (Não)
-  :Descartar Vaga;
-endif
-
-:Retorna Vagas Estruturadas;
-:Frontend: Renderiza Gráficos e Cards;
+:ai_privacy sanitiza antes da OpenAI;
+:CareerAIAnalyzer extrai skills e insights;
+:Retorna analise + match opcional;
+:Renderiza resultado em /carreira;
 stop
 @enduml

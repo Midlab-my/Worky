@@ -1,4 +1,5 @@
 @startuml
+' Atualizado 27/11/2026 - schema vivo (candidato + RH + cache carreira)
 hide circle
 skinparam linetype ortho
 
@@ -6,6 +7,7 @@ entity "auth.users\n(Supabase Auth)" as users {
   * id : uuid <<PK>>
   --
   email : text
+  account_type : text\n(candidato | empresa)
 }
 
 entity "professional_profiles" as profiles {
@@ -17,7 +19,34 @@ entity "professional_profiles" as profiles {
   updated_at : timestamptz
 }
 
-entity "career_analyses" as analyses {
+entity "company_profiles" as company {
+  * user_id : uuid <<PK, FK>>
+  --
+  company_name : text
+  cnpj : text
+  size : text
+  location : text
+  sector : text
+  linkedin : text
+  plan : text\n(starter|pro|enterprise)
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+
+entity "company_jobs" as jobs {
+  * id : uuid <<PK>>
+  --
+  company_user_id : uuid <<FK>>
+  title : text
+  description : text
+  location : text
+  modelo : text
+  status : text
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+
+entity "career_analyses\n(cache)" as analyses {
   * id : uuid <<PK>>
   --
   cache_key : text <<unique>>
@@ -43,6 +72,18 @@ entity "course_catalog" as courses {
   scraped_at : timestamptz
 }
 
-users ||--o| profiles : "1 perfil por usuário"
-analyses }o..o{ courses : "cache_key / query_key\n(relação lógica, sem FK)"
+entity "search_quota\n(SQL out/2026)" as quota {
+  * subject : text <<PK>>
+  --
+  used : int
+  limit_n : int
+  reset_at : timestamptz
+}
+
+users ||--o| profiles : "1 perfil candidato"
+users ||--o| company : "1 perfil RH"
+company ||--o{ jobs : "publica vagas"
+users ||--o| quota : "cota mensal busca"
+analyses }o..o{ courses : "cache_key / query_key\n(logico)"
+jobs ..> users : "catalogo publico\n(service role)"
 @enduml

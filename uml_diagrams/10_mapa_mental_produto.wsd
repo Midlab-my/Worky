@@ -1,31 +1,28 @@
 @startmindmap
+' Atualizado 27/11/2026
 * Worky
-** Autenticação & Perfil
-*** Cadastro / Login (Supabase Auth)
+** Auth
+*** Candidato / Empresa
+*** MFA / OTP
+*** LGPD (export / delete)
+** Candidato
+*** Busca livre + cota mensal
+*** Analise IA (backend)
+*** Match perfil x vaga
 *** Perfil profissional
-**** Stack e competências
-**** Sugestão de cursos (IA)
-** Busca de Vagas
-*** Coleta em paralelo
-**** Vagas.com.br
-**** LinkedIn (guest API)
-**** InfoJobs
-**** Remotive
-*** Filtros (cargo, região, modelo)
-*** Cache de snapshot de scraping
-** Carreira & IA
-*** Análise via OpenAI (gpt-4o-mini)
-**** Extração de skills
-**** Insights de mercado
-*** Match de perfil com carreira
-*** Catálogo de cursos (Alura, FGV)
-*** Fallback sem IA
-** Administração
-*** Login administrativo
-*** Estatísticas de scraping
-*** Logs por fonte (SQLite)
-** Institucional
-*** Página Sobre
-*** Diagramas ao vivo (PlantUML)
-*** Equipe MindLab
+** Empresa (RH)
+*** Painel /empresa
+*** company_jobs
+*** Candidatos por plano
+*** Checkout Mercado Pago
+** Catalogo publico
+*** /empresas
+*** /vagas/:id
+** Clientes
+*** Web (Vercel)
+*** Android WebView
+** Plataforma
+*** FastAPI (APIM MVP)
+*** Supabase + RLS
+*** OpenAI gpt-4o-mini
 @endmindmap

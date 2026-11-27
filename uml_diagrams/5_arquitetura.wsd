@@ -1,36 +1,46 @@
 @startuml
-node "Dispositivo do Usuário" {
-  component "Navegador Web\n(Browser)" as Browser
+' Atualizado 27/11/2026 - fix: alias OpenAI nao pode repetir nome da cloud
+left to right direction
+skinparam componentStyle rectangle
+
+node "Cliente" {
+  [Web React/Vite\nVercel] as Web
+  [Android WebView] as Android
 }
 
-cloud "Vercel" {
-  node "Frontend Server" {
-    component "React SPA\n(Worky UI)" as ReactUI
-  }
+node "API Worky (Render)\nAPIM MVP" {
+  [FastAPI\nCORS/cota/auth] as API
+  [Scraper+Google+\nWorkyJobs] as Scrape
+  [CareerAI+\nai_privacy] as AI
+  [recruitment] as Rec
+  [security] as Sec
+  [mercadopago] as MP
 }
 
-cloud "Servidor Backend" {
-  node "Backend" {
-    component "FastAPI App" as FastAPI
-    component "JobScraper\n(httpx + BeautifulSoup)" as Scraper
-    component "CourseCatalog\n(scraping de cursos)" as Courses
-  }
+cloud "OpenAI Cloud" {
+  [GPT-4o-mini] as GptMini
 }
 
-cloud "OpenAI" {
-  component "API GPT-4o mini" as OpenAIAPI
+cloud "Mercado Pago" {
+  [Checkout Pro\nsandbox] as MPHost
 }
 
-cloud "Supabase Cloud" {
-  database "PostgreSQL" as PG
-  component "Auth Service" as Auth
+cloud "Supabase" {
+  database "PostgreSQL+RLS" as PG
+  [Auth JWT+MFA] as Auth
 }
 
-Browser <--> ReactUI : HTTPS
-ReactUI <--> FastAPI : API REST (JSON)
-ReactUI <--> Auth : JWT Auth
-FastAPI --> Scraper : Executa
-FastAPI --> Courses : Executa
-FastAPI <--> OpenAIAPI : HTTPS (análise de carreira)
-FastAPI <--> PG : Leitura/Escrita (cache e perfis)
+Web --> API
+Android --> API
+Web --> Auth
+Android --> Auth
+API --> Scrape
+API --> AI
+API --> Rec
+API --> Sec
+API --> MP
+AI --> GptMini
+MP --> MPHost
+API --> PG
+Auth --> PG
 @enduml
